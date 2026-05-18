@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El regalo</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Courier+Prime:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --rojo: #c0392b;
+    --rojo-oscuro: #7b1f1f;
+    --crema: #f5f0e8;
+    --tinta: #1a1008;
+    --dorado: #b8860b;
+    --verde-corax: #4a7c2f;
+    --amarillo-corax: #d4a017;
+  }
+
+  body {
+    background-color: var(--tinta);
+    color: var(--crema);
+    font-family: 'Cormorant Garamond', serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+    position: relative;
+    padding: 2rem 1rem;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse at 20% 50%, rgba(139, 69, 19, 0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(192, 57, 43, 0.06) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  .hilo {
+    position: fixed;
+    top: 0; left: 50%;
+    width: 1px; height: 100vh;
+    background: linear-gradient(to bottom, transparent, var(--rojo) 20%, var(--rojo-oscuro) 80%, transparent);
+    opacity: 0.3;
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  .contenedor {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 480px;
+    text-align: center;
+    animation: aparece 1.5s ease forwards;
+  }
+
+  @keyframes aparece {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .simbolo {
+    font-size: 2rem;
+    margin-bottom: 1.5rem;
+    opacity: 0.6;
+    letter-spacing: 0.5rem;
+    color: var(--rojo);
+    animation: pulsa 3s ease-in-out infinite;
+  }
+
+  @keyframes pulsa {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 0.8; }
+  }
+
+  h1 {
+    font-weight: 300;
+    font-size: clamp(1.4rem, 5vw, 2rem);
+    letter-spacing: 0.15rem;
+    color: var(--crema);
+    margin-bottom: 0.5rem;
+    line-height: 1.3;
+  }
+
+  .subtitulo {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.3rem;
+    color: var(--rojo);
+    text-transform: uppercase;
+    margin-bottom: 3rem;
+    opacity: 0.8;
+  }
+
+  .texto-intro {
+    font-style: italic;
+    font-size: 1rem;
+    line-height: 1.8;
+    color: rgba(245, 240, 232, 0.7);
+    margin-bottom: 3rem;
+    padding: 0 1rem;
+  }
+
+  .separador {
+    width: 40px; height: 1px;
+    background: var(--rojo);
+    margin: 0 auto 2rem;
+    opacity: 0.4;
+  }
+
+  /* FORMULARIO */
+  .formulario {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    align-items: center;
+  }
+
+  .label-codigo {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.4rem;
+    text-transform: uppercase;
+    color: var(--dorado);
+    opacity: 0.9;
+  }
+
+  input {
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(192, 57, 43, 0.5);
+    color: var(--crema);
+    font-family: 'Courier Prime', monospace;
+    font-size: 1.8rem;
+    letter-spacing: 0.8rem;
+    text-align: center;
+    padding: 0.5rem 1rem;
+    width: 180px;
+    outline: none;
+    transition: border-color 0.3s;
+    caret-color: var(--rojo);
+  }
+
+  input:focus { border-bottom-color: var(--rojo); }
+  input::placeholder { color: rgba(245, 240, 232, 0.2); }
+
+  .btn {
+    margin-top: 1rem;
+    background: transparent;
+    border: 1px solid rgba(192, 57, 43, 0.4);
+    color: var(--crema);
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.4rem;
+    text-transform: uppercase;
+    padding: 0.8rem 2rem;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--rojo);
+    transform: translateX(-100%);
+    transition: transform 0.3s;
+    z-index: -1;
+  }
+
+  .btn:hover { border-color: var(--rojo); }
+  .btn:hover::before { transform: translateX(0); }
+
+  .error {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15rem;
+    color: var(--rojo);
+    opacity: 0;
+    transition: opacity 0.3s;
+    min-height: 1.2rem;
+  }
+  .error.visible { opacity: 1; }
+
+  /* REVELACION */
+  .revelacion {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+    animation: aparece 1.5s ease forwards;
+  }
+  .revelacion.activo { display: flex; }
+  .formulario.oculto { display: none; }
+
+  /* TARJETA CORAX */
+  .tarjeta-corax {
+    width: 100%;
+    max-width: 420px;
+    background: #f8f4ee;
+    color: #1a1008;
+    border-radius: 4px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(212,160,23,0.3);
+  }
+
+  .tarjeta-header {
+    background: linear-gradient(135deg, #1a2e0e 0%, #2d4a1a 60%, #1e3510 100%);
+    padding: 2rem 2rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .tarjeta-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(212,160,23,0.12) 0%, transparent 70%);
+  }
+
+  .tarjeta-logo {
+    width: 90px;
+    height: 90px;
+    object-fit: contain;
+    position: relative;
+    z-index: 1;
+    filter: drop-shadow(0 4px 12px rgba(0,0,0,0.4));
+  }
+
+  .tarjeta-nombre-corax {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.6rem;
+    text-transform: uppercase;
+    color: rgba(212,160,23,0.8);
+    position: relative;
+    z-index: 1;
+  }
+
+  .tarjeta-titulo-corax {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.2rem;
+    color: rgba(255,255,255,0.5);
+    font-style: italic;
+    position: relative;
+    z-index: 1;
+  }
+
+  .tarjeta-body {
+    padding: 2rem;
+    background: #f8f4ee;
+  }
+
+  .tarjeta-para {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.3rem;
+    text-transform: uppercase;
+    color: rgba(26,16,8,0.4);
+    margin-bottom: 0.3rem;
+  }
+
+  .tarjeta-dedicatoria {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem;
+    font-weight: 300;
+    color: #1a1008;
+    margin-bottom: 1.5rem;
+    line-height: 1.2;
+  }
+
+  .tarjeta-linea {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(to right, var(--verde-corax), var(--amarillo-corax), var(--verde-corax));
+    opacity: 0.3;
+    margin-bottom: 1.5rem;
+  }
+
+  .tarjeta-incluye {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.3rem;
+    text-transform: uppercase;
+    color: rgba(26,16,8,0.4);
+    margin-bottom: 0.8rem;
+  }
+
+  .tarjeta-actividad {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .tarjeta-actividad-icono {
+    font-size: 1rem;
+    line-height: 1.4;
+    flex-shrink: 0;
+  }
+
+  .tarjeta-actividad-texto {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    color: #2d1a0a;
+    line-height: 1.4;
+  }
+
+  .tarjeta-footer {
+    background: #ede8df;
+    padding: 1.2rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid rgba(74,124,47,0.15);
+  }
+
+  .tarjeta-footer-texto {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.15rem;
+    color: rgba(26,16,8,0.4);
+    text-align: left;
+    line-height: 1.8;
+  }
+
+  .tarjeta-footer-web {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.58rem;
+    letter-spacing: 0.1rem;
+    color: var(--verde-corax);
+    opacity: 0.7;
+  }
+
+  /* Frase final */
+  .frase-final {
+    font-style: italic;
+    font-size: 1rem;
+    color: rgba(245, 240, 232, 0.6);
+    line-height: 1.8;
+    padding: 0 1rem;
+  }
+
+  .firma-final {
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.3rem;
+    color: var(--rojo);
+    opacity: 0.5;
+    text-transform: uppercase;
+  }
+
+  .particula {
+    position: fixed;
+    width: 2px; height: 2px;
+    border-radius: 50%;
+    background: var(--rojo);
+    opacity: 0;
+    animation: flotar linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes flotar {
+    0% { opacity: 0; transform: translateY(100vh); }
+    10% { opacity: 0.4; }
+    90% { opacity: 0.2; }
+    100% { opacity: 0; transform: translateY(-10vh); }
+  }
+</style>
+</head>
+<body>
+
+<div class="hilo"></div>
+<div class="particula" style="left:10%;animation-duration:12s;animation-delay:0s;"></div>
+<div class="particula" style="left:25%;animation-duration:18s;animation-delay:3s;"></div>
+<div class="particula" style="left:70%;animation-duration:15s;animation-delay:1s;"></div>
+<div class="particula" style="left:85%;animation-duration:20s;animation-delay:5s;"></div>
+
+<div class="contenedor">
+  <div class="simbolo">— ✦ —</div>
+  <h1>El hilo llega<br>a su destino</h1>
+  <div class="subtitulo">Caso resuelto · Expediente 06</div>
+  <div class="separador"></div>
+
+  <p class="texto-intro">
+    Juntaste todo.<br>
+    Sumaste lo que importaba.<br>
+    Descartaste lo que sobraba.<br>
+    Ahora solo queda una cosa.
+  </p>
+
+  <div class="formulario" id="formulario">
+    <div class="label-codigo">Código final</div>
+    <input 
+      type="number" 
+      id="codigo" 
+      placeholder="···"
+      autocomplete="off"
+    />
+    <div class="error" id="error">Ese no es el código. Vuelve a sumar.</div>
+    <button class="btn" onclick="verificar()">Desbloquear</button>
+  </div>
+
+  <div class="revelacion" id="revelacion">
+    <div class="tarjeta-corax">
+      <div class="tarjeta-header">
+        <img class="tarjeta-logo" src="data:image/png;base64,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" alt="Corax Fauna" />
+        <div class="tarjeta-nombre-corax">Corax Fauna</div>
+        <div class="tarjeta-titulo-corax">Centro educativo de la fauna salvaje</div>
+      </div>
+      <div class="tarjeta-body">
+        <div class="tarjeta-para">Tu regalo</div>
+        <div class="tarjeta-dedicatoria">Una visita<br>a Corax Fauna</div>
+        <div class="tarjeta-linea"></div>
+        <div class="tarjeta-incluye">Incluye</div>
+        <div class="tarjeta-actividad">
+          <span class="tarjeta-actividad-icono">🦅</span>
+          <span class="tarjeta-actividad-texto">Visita guiada con más de 50 especies de fauna salvaje</span>
+        </div>
+        <div class="tarjeta-actividad">
+          <span class="tarjeta-actividad-icono">🐾</span>
+          <span class="tarjeta-actividad-texto">Animales de rescate de cerca, sin cristales de por medio</span>
+        </div>
+        <div class="tarjeta-actividad">
+          <span class="tarjeta-actividad-icono">🌿</span>
+          <span class="tarjeta-actividad-texto">Centro de educación y conservación de la naturaleza</span>
+        </div>
+      </div>
+      <div class="tarjeta-footer">
+        <div class="tarjeta-footer-texto">
+          📍 A Coruña, Galicia<br>
+          📞 650 846 904
+        </div>
+        <div class="tarjeta-footer-web">corax.es</div>
+      </div>
+    </div>
+
+    <p class="frase-final">
+      El hilo rojo siempre supo<br>que acabaría aquí.
+    </p>
+    <div class="firma-final">— El loco japonés de los animales</div>
+  </div>
+</div>
+
+<script>
+  function verificar() {
+    const input = document.getElementById('codigo').value.trim();
+    const error = document.getElementById('error');
+    if (input === '259') {
+      document.getElementById('formulario').classList.add('oculto');
+      document.getElementById('revelacion').classList.add('activo');
+    } else {
+      error.classList.add('visible');
+      document.getElementById('codigo').value = '';
+      setTimeout(() => error.classList.remove('visible'), 3000);
+    }
+  }
+  document.getElementById('codigo').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') verificar();
+  });
+</script>
+</body>
+</html>
